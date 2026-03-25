@@ -75,6 +75,9 @@ def launch_setup(context, *args, **kwargs):
     hil_value = perform_substitutions(context, [HIL])
     # from string to boolean
     hil_value = hil_value.lower() == "true"
+
+    symaware_value = perform_substitutions(context, [SYMAWARE])
+    symaware_value = symaware_value.lower() == "true"
     
 
     nodes = []
@@ -83,6 +86,7 @@ def launch_setup(context, *args, **kwargs):
 
     print(drone_indices)
     print(f"HIL mode: {hil_value}")
+    print(f"SymAware mode: {symaware_value}")
 
     if hil_value: # use llm to give inputs to the agents
         nodes.append(
@@ -99,6 +103,21 @@ def launch_setup(context, *args, **kwargs):
                 ]
             )
         )
+    elif symaware_value:
+        nodes.append(
+            Node(
+                package='solve_setpoint',
+                executable='symaware',
+                name='symaware_manager_node',
+                output='screen',
+                parameters=[
+                    MISSION_CONFIG,
+                    {'AGENTS_INDICES': drone_indices},
+                    {'use_sim_time': use_sim_time_value},
+                    {'backend': backend_value},
+                ]
+            )
+        )        
     else:
         nodes.append(
             Node(
@@ -228,6 +247,7 @@ def generate_launch_description():
     global MISSION_CONFIG
     global WITH_RVIZ
     global HIL
+    global SYMAWARE
 
     BACKEND = LaunchConfiguration('backend')
     MISSION_CONFIG = PathJoinSubstitution([
@@ -239,6 +259,7 @@ def generate_launch_description():
 
     WITH_RVIZ = LaunchConfiguration('rviz')
     HIL = LaunchConfiguration('hil')
+    SYMAWARE = LaunchConfiguration('symaware')
 
     # ------------------------
     # Crazyflie simulation (only for sim)

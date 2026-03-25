@@ -23,6 +23,7 @@ setup(
         'console_scripts': [
             'agent = solve_setpoint.agent:main',
             'manager = solve_setpoint.managers:main',
+            'symaware = solve_setpoint.symaware:main',
             'agentMPC = solve_setpoint.agent_MPC:main',
             'control = solve_setpoint.control:main',
             'llm_manager = solve_setpoint.llm_manager:main'
